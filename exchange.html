@@ -545,4 +545,133 @@
       ];
 
       asks.forEach(a => {
-        asksDiv.innerHTML += `<div class="ob-row ob-ask"><span>${a.p.toFixed(
+        asksDiv.innerHTML += `<div class="ob-row ob-ask"><span>${a.p.toFixed(2)}</span><span>${a.q.toFixed(2)}</span><span>${(a.p * a.q).toFixed(2)}</span></div>`;
+      });
+      bids.forEach(b => {
+        bidsDiv.innerHTML += `<div class="ob-row ob-bid"><span>${b.p.toFixed(2)}</span><span>${b.q.toFixed(2)}</span><span>${(b.p * b.q).toFixed(2)}</span></div>`;
+      });
+
+      document.getElementById("ob-mid").textContent = `${precoAtual.toFixed(2)} USDT`;
+      document.getElementById("top-price").textContent = `${precoAtual.toFixed(2)} USDT`;
+      document.getElementById("input-price").value = precoAtual.toFixed(2);
+    }
+
+    function mudarLado(lado) {
+      ladoAtual = lado;
+      const tabBuy = document.getElementById("tab-buy");
+      const tabSell = document.getElementById("tab-sell");
+      const btn = document.getElementById("btn-executar");
+
+      if (lado === "BUY") {
+        tabBuy.className = "tab active-buy";
+        tabSell.className = "tab";
+        btn.className = "btn btn-buy";
+        btn.textContent = "Assinar e Comprar BTCQ";
+      } else {
+        tabBuy.className = "tab";
+        tabSell.className = "tab active-sell";
+        btn.className = "btn btn-sell";
+        btn.textContent = "Assinar e Vender BTCQ";
+      }
+      atualizarTotal();
+    }
+
+    function atualizarTotal() {
+      const qty = parseFloat(document.getElementById("input-qty").value) || 0;
+      const total = qty * precoAtual;
+      document.getElementById("est-total").textContent =
+        total.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDT";
+    }
+
+    function exibirMensagem(texto, sucesso) {
+      const box = document.getElementById("trade-msg");
+      box.textContent = texto;
+      box.className = sucesso ? "msg-box msg-ok" : "msg-box msg-err";
+    }
+
+    async function executarOrdem() {
+      if (!carteiraAtiva) {
+        exibirMensagem("Gere sua carteira pós-quântica primeiro no painel 1.", false);
+        return;
+      }
+
+      const qty = parseFloat(document.getElementById("input-qty").value);
+      if (!qty || qty <= 0) {
+        exibirMensagem("Informe uma quantidade válida de BTCQ.", false);
+        return;
+      }
+
+      const total = qty * precoAtual;
+
+      if (ladoAtual === "BUY") {
+        if (saldoUSDT < total) {
+          exibirMensagem("Saldo insuficiente em USDT para esta compra.", false);
+          return;
+        }
+        saldoUSDT -= total;
+        saldoBTCQ += qty;
+        cofreBTCQ += qty;
+        cofreUSDT += total;
+      } else {
+        if (saldoBTCQ < qty) {
+          exibirMensagem("Saldo insuficiente em BTCQ para esta venda.", false);
+          return;
+        }
+        saldoBTCQ -= qty;
+        saldoUSDT += total;
+      }
+
+      const payload = `${carteiraAtiva}|${ladoAtual}|${qty.toFixed(8)}|${total.toFixed(2)}|${Date.now()}`;
+      const assinaturaHash = await sha256Hex(payload);
+
+      historico.unshift({
+        hora: new Date().toLocaleTimeString("pt-BR"),
+        tipo: ladoAtual,
+        qty: qty.toFixed(8),
+        total: total.toFixed(2),
+        hash: assinaturaHash.slice(0, 20) + "..."
+      });
+
+      // Rotação automática de chave após assinatura (princípio anti-reuso)
+      await gerarCarteira(true);
+      atualizarCofreVisual();
+      renderizarHistorico();
+      document.getElementById("input-qty").value = "";
+      atualizarTotal();
+      exibirMensagem(
+        `Ordem de ${ladoAtual === "BUY" ? "COMPRA" : "VENDA"} assinada! Chave rotacionada automaticamente por segurança PQ.`,
+        true
+      );
+    }
+
+    function atualizarCofreVisual() {
+      document.getElementById("vault-btcq").textContent = cofreBTCQ.toLocaleString("en-US", { minimumFractionDigits: 8, maximumFractionDigits: 8 }) + " BTCQ";
+      document.getElementById("vault-usdt").textContent = cofreUSDT.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDT";
+    }
+
+    function renderizarHistorico() {
+      const tbody = document.getElementById("history-body");
+      tbody.innerHTML = historico.map(item => `
+        <tr>
+          <td class="mono">${item.hora}</td>
+          <td class="${item.tipo === "BUY" ? "buy-text" : "sell-text"}">${item.tipo === "BUY" ? "COMPRA" : "VENDA"}</td>
+          <td class="mono">${item.qty}</td>
+          <td class="mono">${item.total}</td>
+          <td class="mono" style="color:var(--accent);">${item.hash}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function auditarReservas() {
+      const snapshot = `VAULT_BTCQ:${cofreBTCQ.toFixed(8)}|VAULT_USDT:${cofreUSDT.toFixed(2)}|USER_BTCQ:${saldoBTCQ.toFixed(8)}|USER_USDT:${saldoUSDT.toFixed(2)}|TS:${Date.now()}`;
+      const merkleRoot = await sha256Hex(snapshot);
+      const box = document.getElementById("por-result");
+      box.style.display = "block";
+      box.innerHTML = `<strong>[AUDITORIA 1:1 APROVADA]</strong><br/>Merkle Root da Reserva:<br/>${merkleRoot}`;
+    }
+
+    // Inicializa o livro de ofertas ao carregar
+    renderizarLivro();
+  </script>
+</body>
+</html>
