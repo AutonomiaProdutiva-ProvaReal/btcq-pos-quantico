@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTCQ Exchange — Negociação Pós-Quântica (Testnet v0.1)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-alt: #0f1520;
+      --border: #233044;
+      --text: #e6edf3;
+      --muted: #9aa7b8;
+      --accent: #00d4ff;
+      --accent-dark: #0099cc;
+      --green: #00c896;
+      --green-bg: rgba(0, 200, 150, 0.12);
+      --red: #ff5b5b;
+      --red-bg: rgba(255, 91, 91, 0.12);
+      --warn: #ffc107;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .testnet-bar {
+      background: rgba(255, 193, 7, 0.12);
+      border-bottom: 1px solid rgba(255, 193, 7, 0.3);
+      color: #ffd666;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      color: #fff;
+    }
+    .pair-badge {
+      background: rgba(0, 212, 255, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .ticker-info {
+      display: flex;
+      gap: 24px;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .ticker-item span { display: block; color: var(--muted); font-size: 0.75rem; }
+    .ticker-item strong { color: #fff; font-size: 1rem; }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 6px;
+    }
+    .back-link:hover { border-color: var(--accent); }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 50px;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel h2 {
+      font-size: 1.05rem;
+      color: #fff;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag-pq {
+      font-size: 0.72rem;
+      background: rgba(0, 200, 150, 0.15);
+      color: var(--green);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Carteira */
+    .wallet-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      word-break: break-all;
+      color: var(--accent);
+    }
+    .balance-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--card-alt);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .balance-row span { color: var(--muted); font-size: 0.9rem; }
+    .balance-row strong { color: #fff; font-family: monospace; font-size: 1rem; }
+    .key-status {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(0, 212, 255, 0.06);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Botões e Inputs */
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      width: 100%;
+    }
+    .btn-accent { background: var(--accent); color: #061018; }
+    .btn-accent:hover { background: var(--accent-dark); color: #fff; }
+    .btn-buy { background: var(--green); color: #041510; }
+    .btn-buy:hover { opacity: 0.9; }
+    .btn-sell { background: var(--red); color: #fff; }
+    .btn-sell:hover { opacity: 0.9; }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tab {
+      padding: 10px;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      background: var(--card-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tab.active-buy { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    .tab.active-sell { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: #fff;
+      font-size: 1rem;
+      font-family: monospace;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .msg-box {
+      font-size: 0.85rem;
+      padding: 10px;
+      border-radius: 6px;
+      display: none;
+    }
+    .msg-ok { display: block; background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+    .msg-err { display: block; background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+    /* Livro de Ofertas */
+    .ob-header, .ob-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      font-size: 0.82rem;
+      font-family: monospace;
+      padding: 5px 8px;
+      border-radius: 4px;
+    }
+    .ob-header { color: var(--muted); font-family: inherit; font-weight: 600; }
+    .ob-ask { color: var(--red); background: rgba(255, 91, 91, 0.05); margin-bottom: 3px; }
+    .ob-bid { color: var(--green); background: rgba(0, 200, 150, 0.05); margin-bottom: 3px; }
+    .ob-spread {
+      text-align: center;
+      padding: 8px;
+      margin: 6px 0;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-weight: 700;
+      color: #fff;
+      font-family: monospace;
+    }
+
+    /* Prova de Reservas e Histórico */
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .grid-bottom { grid-template-columns: 1fr; }
+    }
+    .por-box {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.85rem;
+    }
+    .por-hash {
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--green);
+      word-break: break-all;
+      margin-top: 8px;
+      padding: 8px;
+      background: rgba(0, 200, 150, 0.08);
+      border-radius: 6px;
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    td.mono { font-family: monospace; }
+    .buy-text { color: var(--green); font-weight: 700; }
+    .sell-text { color: var(--red); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="testnet-bar">
+    TESTNET INTERATIVA • SEM DINHEIRO REAL • AMBIENTE DE DEMONSTRAÇÃO E AUDITORIA PÓS-QUÂNTICA
+  </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <h1>BTCQ Exchange</h1>
+      <span class="pair-badge">BTCQ / USDT</span>
+    </div>
+    <div class="ticker-info">
+      <div class="ticker-item">
+        <span>Preço de Referência</span>
+        <strong id="top-price">100.00 USDT</strong>
+      </div>
+      <div class="ticker-item">
+        <span>Criptografia</span>
+        <strong style="color: var(--green);">SHA-3 / Rotação PQ</strong>
+      </div>
+      <div class="ticker-item">
+        <span>Lastro Auditado</span>
+        <strong style="color: var(--accent);">100% (1:1)</strong>
+      </div>
+    </div>
+    <a class="back-link" href="index.html">← Voltar ao Site BTCQ</a>
+  </div>
+
+  <div class="container">
+    <div class="grid-main">
+
+      <!-- MÓDULO 1: CARTEIRA PÓS-QUÂNTICA -->
+      <div class="panel">
+        <h2>
+          1. Carteira Pós-Quântica
+          <span class="tag-pq">Autocustódia</span>
+        </h2>
+        <div class="wallet-box" id="wallet-address">
+          Nenhuma carteira ativa. Clique abaixo para gerar.
+        </div>
+        <div class="balance-row">
+          <span>Saldo USDT (Teste)</span>
+          <strong id="bal-usdt">0.00 USDT</strong>
+        </div>
+        <div class="balance-row">
+          <span>Saldo BTCQ</span>
+          <strong id="bal-btcq">0.00000000 BTCQ</strong>
+        </div>
+        <div class="key-status" id="key-status">
+          Status da Chave: Aguardando geração inicial.
+        </div>
+        <button class="btn btn-accent" onclick="gerarCarteira()">
+          Gerar / Rotacionar Carteira PQ
+        </button>
+      </div>
+
+      <!-- MÓDULO 2: LIVRO DE OFERTAS -->
+      <div class="panel">
+        <h2>
+          2. Livro de Ofertas
+          <span style="font-size:0.78rem; color:var(--muted);">BTCQ / USDT</span>
+        </h2>
+        <div class="ob-header">
+          <span>Preço (USDT)</span>
+          <span>Qtd (BTCQ)</span>
+          <span>Total (USDT)</span>
+        </div>
+        <div id="ob-asks"></div>
+        <div class="ob-spread" id="ob-mid">100.00 USDT</div>
+        <div id="ob-bids"></div>
+      </div>
+
+      <!-- MÓDULO 2B: BOLETA DE NEGOCIAÇÃO -->
+      <div class="panel">
+        <h2>3. Negociar BTCQ</h2>
+        <div class="tabs">
+          <div id="tab-buy" class="tab active-buy" onclick="mudarLado('BUY')">COMPRAR</div>
+          <div id="tab-sell" class="tab" onclick="mudarLado('SELL')">VENDER</div>
+        </div>
+
+        <div class="field">
+          <label>Preço de Execução (USDT)</label>
+          <input type="text" id="input-price" value="100.00" readonly />
+        </div>
+
+        <div class="field">
+          <label>Quantidade em BTCQ</label>
+          <input type="number" id="input-qty" placeholder="Ex: 5.0" step="0.01" min="0.00000001" oninput="atualizarTotal()" />
+        </div>
+
+        <div class="summary-line">
+          <span>Total Estimado:</span>
+          <strong id="est-total" style="color:#fff;">0.00 USDT</strong>
+        </div>
+        <div class="summary-line">
+          <span>Assinatura da Ordem:</span>
+          <span style="color:var(--accent);">Chave Única + Rotação Automática</span>
+        </div>
+
+        <button id="btn-executar" class="btn btn-buy" onclick="executarOrdem()">
+          Assinar e Comprar BTCQ
+        </button>
+
+        <div id="trade-msg" class="msg-box"></div>
+      </div>
+
+    </div>
+
+    <div class="grid-bottom">
+
+      <!-- MÓDULO 3: PROVA DE RESERVAS AUDITÁVEL -->
+      <div class="panel">
+        <h2>
+          4. Prova de Reservas (Proof of Reserves)
+          <span class="tag-pq">Auditável 1:1</span>
+        </h2>
+        <p style="font-size:0.86rem; color:var(--muted);">
+          Verifique criptograficamente se o cofre offline (Cold Storage) da exchange possui lastro integral de 100% para cobrir os saldos de todos os usuários.
+        </p>
+        <div class="por-box">
+          <div class="summary-line" style="margin-bottom:6px;">
+            <span>Reservas em Cofre (BTCQ):</span>
+            <strong id="vault-btcq" style="color:#fff;">50,000.00000000 BTCQ</strong>
+          </div>
+          <div class="summary-line" style="margin-bottom:6px;">
+            <span>Reservas em Cofre (USDT):</span>
+            <strong id="vault-usdt" style="color:#fff;">5,000,000.00 USDT</strong>
+          </div>
+          <div class="summary-line">
+            <span>Índice de Solvência:</span>
+            <strong style="color:var(--green);">100.00% (Lastro 1:1)</strong>
+          </div>
+          <div id="por-result" class="por-hash"></div>
+        </div>
+        <button class="btn btn-outline" onclick="auditarReservas()">
+          Auditar Lastro 1:1 Agora
+        </button>
+      </div>
+
+      <!-- HISTÓRICO DE ORDENS ASSINADAS -->
+      <div class="panel">
+        <h2>5. Histórico de Ordens Assinadas</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Tipo</th>
+                <th>Qtd (BTCQ)</th>
+                <th>Total (USDT)</th>
+                <th>Hash da Assinatura PQ</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <tr>
+                <td colspan="5" style="color:var(--muted); text-align:center;">
+                  Nenhuma ordem executada nesta sessão.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    BTCQ Exchange • Protótipo Educacional e Prova de Conceito Pós-Quântica (Testnet v0.1) • Sem uso de dinheiro real.
+  </footer>
+
+  <script>
+    let carteiraAtiva = null;
+    let saldoUSDT = 0;
+    let saldoBTCQ = 0;
+    let rotacoes = 0;
+    let ladoAtual = "BUY";
+    let precoAtual = 100.00;
+    let cofreBTCQ = 50000.0;
+    let cofreUSDT = 5000000.0;
+    let historico = [];
+
+    async function sha256Hex(texto) {
+      const data = new TextEncoder().encode(texto);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function bytesAleatoriosHex(qtdBytes) {
+      const arr = new Uint8Array(qtdBytes);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function gerarCarteira(manterSaldo = false) {
+      const semente = bytesAleatoriosHex(32) + Date.now();
+      const hash = await sha256Hex(semente);
+      carteiraAtiva = "BTCQ1" + hash.slice(0, 34);
+
+      if (!manterSaldo) {
+        saldoUSDT = 10000.00;
+        saldoBTCQ = 0.0;
+        rotacoes = 0;
+      } else {
+        rotacoes += 1;
+      }
+
+      atualizarInterfaceCarteira();
+      exibirMensagem("Carteira pós-quântica pronta! Saldo de teste creditado.", true);
+    }
+
+    function atualizarInterfaceCarteira() {
+      document.getElementById("wallet-address").textContent = carteiraAtiva;
+      document.getElementById("bal-usdt").textContent = saldoUSDT.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDT";
+      document.getElementById("bal-btcq").textContent = saldoBTCQ.toFixed(8) + " BTCQ";
+      document.getElementById("key-status").textContent =
+        `Status da Chave: ATIVA (Pronta para 1 assinatura) • Rotações realizadas: ${rotacoes}`;
+    }
+
+    function renderizarLivro() {
+      const asksDiv = document.getElementById("ob-asks");
+      const bidsDiv = document.getElementById("ob-bids");
+      asksDiv.innerHTML = "";
+      bidsDiv.innerHTML = "";
+
+      const asks = [
+        { p: precoAtual + 0.60, q: 14.25 },
+        { p: precoAtual + 0.40, q: 22.80 },
+        { p: precoAtual + 0.20, q: 9.50 },
+        { p: precoAtual + 0.05, q: 18.10 }
+      ];
+      const bids = [
+        { p: precoAtual - 0.05, q: 21.40 },
+        { p: precoAtual - 0.20, q: 15.00 },
+        { p: precoAtual - 0.45, q: 30.60 },
+        { p: precoAtual - 0.70, q: 12.15 }
+      ];
+
+      asks.forEach(a => {
+        asksDiv.innerHTML += `<div class="ob-row ob-ask"><span>${a.p.toFixed(
