@@ -13,6 +13,8 @@
       --muted: #9aa7b8;
       --accent: #00d4ff;
       --accent-dark: #0099cc;
+      --green: #00c896;
+      --green-dark: #00a37a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -67,6 +69,11 @@
       font-size: 1rem;
       transition: 0.2s;
     }
+    .btn-exchange {
+      background: var(--green);
+      color: #041510;
+    }
+    .btn-exchange:hover { background: var(--green-dark); color: #fff; }
     .btn-primary {
       background: var(--accent);
       color: #061018;
@@ -142,6 +149,9 @@
       criptografia resistente a computadores quânticos (SHA-3 + Assinatura de Lamport).
     </p>
     <div class="buttons">
+      <a class="btn btn-exchange" href="exchange.html">
+        Abrir Exchange Pós-Quântica
+      </a>
       <a class="btn btn-primary" href="https://github.com/AutonomiaProdutiva-ProvaReal/btcq-pos-quantico/blob/main/Whitepaper%20Oficial%20BTCQ%20v1.0.pdf" target="_blank">
         Ler Whitepaper (PDF)
       </a>
@@ -185,8 +195,8 @@
         <span>Implementação da trava anti-reuso e blockchain auditável em arquivo JSON (v0.2).</span>
       </div>
       <div class="roadmap-item">
-        <strong>Etapa 3 — Código Aberto e Comunidade (Em andamento)</strong>
-        <span>Publicação do Whitepaper v1.0, repositório público no GitHub e página oficial.</span>
+        <strong>Etapa 3 — Código Aberto e Exchange Testnet (Concluída)</strong>
+        <span>Publicação do Whitepaper v1.0, repositório público, site oficial e Exchange interativa com Prova de Reservas.</span>
       </div>
       <div class="roadmap-item">
         <strong>Etapa 4 — Rede P2P Distribuída e Auditoria Externa (Próxima)</strong>
