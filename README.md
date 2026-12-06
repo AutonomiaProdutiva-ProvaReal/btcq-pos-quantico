@@ -1,20 +1,22 @@
-# BTCQ — Dinheiro Eletrônico Ponto a Ponto Pós-Quântico (Testnet v0.2)
+# BTCQ — Rede Ponto a Ponto e Exchange Pós-Quântica (Testnet v0.3)
 
-O **BTCQ** é uma prova de conceito aberta de rede ponto a ponto (P2P) projetada desde o Bloco Gênese com **Criptografia Pós-Quântica (PQC)** baseada em funções de hash (SHA-3 / Keccak-256), criada para mitigar o risco futuro de computadores quânticos sobre assinaturas de curvas elípticas (ECDSA).
+O **BTCQ** é um projeto de código aberto de dinheiro eletrônico ponto a ponto (P2P) projetado desde o Bloco Gênese com **Criptografia Pós-Quântica (PQC)** baseada em funções de hash (`SHA3-256`), criado para mitigar o risco futuro de computadores quânticos sobre assinaturas de curvas elípticas (`ECDSA`).
 
-## Especificações da Rede (v0.2)
+## Acesse o Ecossistema ao Vivo
+* **Site Oficial:** [autonomiaprodutiva-provareal.github.io/btcq-pos-quantico](https://autonomiaprodutiva-provareal.github.io/btcq-pos-quantico/)
+* **Exchange Interativa (Testnet):** [Abrir BTCQ Exchange](https://autonomiaprodutiva-provareal.github.io/btcq-pos-quantico/exchange.html)
+* **Whitepaper Técnico (v1.0):** `Whitepaper Oficial BTCQ v1.0.pdf` (disponível neste repositório)
+
+## Especificações da Rede
 * **Ticker:** `BTCQ`
 * **Oferta Máxima:** `21.000.000,00000000 BTCQ` (8 casas decimais)
-* **Hash da Blockchain:** `SHA3-256`
+* **Hash da Blockchain:** `SHA3-256` (Keccak-256)
 * **Assinatura Digital:** Assinatura de Lamport (One-Time Signature) com **trava nativa anti-reuso de chave**
-* **Auditoria:** Persistência local em `blockchain_btcq.json` com verificação completa de integridade e assinaturas
+* **Rede Distribuída (v0.3):** Comunicação P2P entre múltiplos nós com validação independente de blocos e assinaturas pós-quânticas
 
-## Documentação e Código
-* **`whitepaper_btcq_v1.pdf`**: Whitepaper Técnico Oficial (v1.0) com a tese, arquitetura, tokenomics e roadmap.
-* **`btcq_v02.py`**: Painel interativo de Testnet Local e Auditoria em Python (sem dependências externas).
+## Como testar a Rede P2P no seu computador (Windows / Linux / Mac)
+Requer apenas **Python 3** instalado (sem bibliotecas externas). Abra **dois terminais** na pasta do projeto:
 
-## Como testar no seu computador (Windows / Linux / Mac)
-Requer apenas **Python 3** instalado:
-
+**Terminal 1 (Nó 1 — Porta 5001):**
 ```bash
-python btcq_v02.py
+python btcq_p2p_v03.py 5001
