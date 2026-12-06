@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BTCQ — Dinheiro Eletrônico Ponto a Ponto Pós-Quântico</title>
+  <link rel="icon" type="image/png" href="logo-btcq.png" />
   <style>
     :root {
       --bg: #0b0f17;
@@ -15,6 +16,7 @@
       --accent-dark: #0099cc;
       --green: #00c896;
       --green-dark: #00a37a;
+      --gold: #f2a900;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -32,6 +34,20 @@
       text-align: center;
       padding: 60px 20px 50px;
       border-bottom: 1px solid var(--border);
+    }
+    .logo-container {
+      margin-bottom: 24px;
+    }
+    .logo-img {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      box-shadow: 0 0 25px rgba(0, 212, 255, 0.2);
+      border: 2px solid rgba(0, 212, 255, 0.3);
+      transition: transform 0.3s ease;
+    }
+    .logo-img:hover {
+      transform: scale(1.05);
     }
     .badge {
       display: inline-block;
@@ -142,7 +158,10 @@
 <body>
 
   <header>
-    <div class="badge">TESTNET v0.2 • CÓDIGO ABERTO</div>
+    <div class="logo-container">
+      <img src="logo-btcq.png" alt="BTCQ Logo Oficial" class="logo-img" />
+    </div>
+    <div class="badge">TESTNET v0.3 • CÓDIGO ABERTO</div>
     <h1>BTCQ — Rede Pós-Quântica</h1>
     <p>
       Dinheiro eletrônico ponto a ponto projetado desde o Bloco Gênese com
@@ -152,7 +171,7 @@
       <a class="btn btn-exchange" href="exchange.html">
         Abrir Exchange Pós-Quântica
       </a>
-      <a class="btn btn-primary" href="https://github.com/AutonomiaProdutiva-ProvaReal/btcq-pos-quantico/blob/main/Whitepaper%20Oficial%20BTCQ%20v1.0.pdf" target="_blank">
+      <a class="btn btn-primary" href="Whitepaper%20Oficial%20BTCQ%20v1.0.pdf" target="_blank">
         Ler Whitepaper (PDF)
       </a>
       <a class="btn btn-secondary" href="https://github.com/AutonomiaProdutiva-ProvaReal/btcq-pos-quantico" target="_blank">
@@ -206,7 +225,7 @@
 
     <section style="border-bottom: none;">
       <div class="disclaimer">
-        <strong>Aviso de Transparência:</strong> A versão atual (v0.2) é uma Testnet Local de Prova de Conceito
+        <strong>Aviso de Transparência:</strong> A versão atual (v0.2/v0.3) é uma Testnet Local de Prova de Conceito
         para validação arquitetural, educação e revisão comunitária. O lançamento de uma Mainnet com valor financeiro
         real depende da conclusão de auditorias de segurança independentes.
       </div>
